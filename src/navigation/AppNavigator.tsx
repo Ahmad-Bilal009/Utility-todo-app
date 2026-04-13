@@ -12,6 +12,7 @@ import { getThemeColors } from '../theme';
 import { PDFScannerScreen } from '../screens/PDFScanner/PDFScannerScreen';
 import { PDFPreviewScreen } from '../screens/PDFScanner/PDFPreviewScreen';
 import { PDFListScreen } from '../screens/PDFScanner/PDFListScreen';
+import { PDFMergerScreen } from '../screens/PDFScanner/PDFMergerScreen';
 
 // QR Scanner screens
 import { QRScannerScreen } from '../screens/QRScanner/QRScannerScreen';
@@ -33,6 +34,7 @@ const PDFScannerStack = () => {
             <PDFStack.Screen name="PDFCamera" component={PDFScannerScreen} />
             <PDFStack.Screen name="PDFPreview" component={PDFPreviewScreen} />
             <PDFStack.Screen name="PDFList" component={PDFListScreen} />
+            <PDFStack.Screen name="PDFMerger" component={PDFMergerScreen} />
         </PDFStack.Navigator>
     );
 };

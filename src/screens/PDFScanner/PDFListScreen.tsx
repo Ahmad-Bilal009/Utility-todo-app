@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { useFocusEffect } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { ScannedPDF } from '../../types';
 import { listPDFs, sharePDF, deletePDF } from '../../utils/pdfGenerator';
 import { getThemeColors, spacing, typography, borderRadius } from '../../theme';
@@ -25,6 +25,7 @@ export const PDFListScreen = () => {
     const colorScheme = useColorScheme() || 'light';
     const colors = getThemeColors(colorScheme);
 
+    const navigation = useNavigation();
     const [pdfs, setPdfs] = useState<ScannedPDF[]>([]);
     const [isLoading, setIsLoading] = useState(true);
 
@@ -113,12 +114,29 @@ export const PDFListScreen = () => {
         </Card>
     );
 
+    const handleMergePDFs = () => {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        (navigation as any).navigate('PDFMerger');
+    };
+
     if (isLoading) {
         return <LoadingSpinner fullScreen />;
     }
 
     return (
         <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
+            {/* Merge button always visible at the top */}
+            <View style={[styles.mergeBar, { borderBottomColor: colors.border }]}>
+                <TouchableOpacity
+                    style={[styles.mergeButton, { backgroundColor: colors.primary }]}
+                    onPress={handleMergePDFs}
+                    activeOpacity={0.8}
+                >
+                    <Ionicons name="git-merge-outline" size={18} color="#fff" />
+                    <Text style={styles.mergeButtonText}>Merge PDFs</Text>
+                </TouchableOpacity>
+            </View>
+
             {pdfs.length === 0 ? (
                 <EmptyState
                     icon="document-text-outline"
@@ -177,5 +195,22 @@ const styles = StyleSheet.create({
     },
     actionButton: {
         padding: spacing.sm,
+    },
+    mergeBar: {
+        paddingHorizontal: spacing.md,
+        paddingVertical: spacing.sm,
+        borderBottomWidth: 1,
+    },
+    mergeButton: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: spacing.sm,
+        paddingVertical: spacing.sm,
+        borderRadius: borderRadius.md,
+    },
+    mergeButtonText: {
+        ...typography.button,
+        color: '#fff',
     },
 });

@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install:*)",
+      "Bash(node -e \"const fs = require\\('/Users/ahmadbilal/Downloads/Utility-todo-app/node_modules/expo-file-system/build/index.js'\\); console.log\\(Object.keys\\(fs\\).filter\\(k => k.includes\\('Encoding'\\) || k.includes\\('document'\\) || k.includes\\('Directory'\\)\\).join\\('\\\\n'\\)\\)\")"
+    ]
+  }
+}
