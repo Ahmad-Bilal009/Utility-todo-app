@@ -36,6 +36,7 @@ export type PDFStackParamList = {
     PDFCamera: undefined;
     PDFPreview: { images: CapturedImage[] };
     PDFList: undefined;
+    PDFMerger: undefined;
 };
 
 export type QRStackParamList = {

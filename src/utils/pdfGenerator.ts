@@ -2,8 +2,18 @@
 
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
-import * as FileSystem from 'expo-file-system';
+import * as FileSystem from 'expo-file-system/legacy';
+import { PDFDocument } from 'pdf-lib';
 import { CapturedImage, ScannedPDF } from '../types';
+
+const base64ToUint8Array = (base64: string): Uint8Array => {
+    const binaryStr = atob(base64);
+    const bytes = new Uint8Array(binaryStr.length);
+    for (let i = 0; i < binaryStr.length; i++) {
+        bytes[i] = binaryStr.charCodeAt(i);
+    }
+    return bytes;
+};
 
 export const generatePDF = async (
     images: CapturedImage[],
@@ -82,6 +92,54 @@ export const deletePDF = async (uri: string): Promise<boolean> => {
     } catch (error) {
         console.error('Error deleting PDF:', error);
         return false;
+    }
+};
+
+export const getPDFPageCount = async (uri: string): Promise<number> => {
+    try {
+        const base64 = await FileSystem.readAsStringAsync(uri, {
+            encoding: FileSystem.EncodingType.Base64,
+        });
+        const bytes = base64ToUint8Array(base64);
+        const pdfDoc = await PDFDocument.load(bytes);
+        return pdfDoc.getPageCount();
+    } catch {
+        return 1;
+    }
+};
+
+export const mergePDFs = async (
+    pdfUris: string[],
+    outputFileName: string
+): Promise<{ uri: string; success: boolean }> => {
+    try {
+        const mergedDoc = await PDFDocument.create();
+
+        for (const uri of pdfUris) {
+            const base64 = await FileSystem.readAsStringAsync(uri, {
+                encoding: FileSystem.EncodingType.Base64,
+            });
+            const bytes = base64ToUint8Array(base64);
+            const srcDoc = await PDFDocument.load(bytes);
+            const pageIndices = srcDoc.getPageIndices();
+            const copiedPages = await mergedDoc.copyPages(srcDoc, pageIndices);
+            copiedPages.forEach((page) => mergedDoc.addPage(page));
+        }
+
+        const mergedBase64 = await mergedDoc.saveAsBase64();
+
+        const pdfDir = `${FileSystem.documentDirectory}pdfs/`;
+        await FileSystem.makeDirectoryAsync(pdfDir, { intermediates: true });
+
+        const outputUri = `${pdfDir}${outputFileName}.pdf`;
+        await FileSystem.writeAsStringAsync(outputUri, mergedBase64, {
+            encoding: FileSystem.EncodingType.Base64,
+        });
+
+        return { uri: outputUri, success: true };
+    } catch (error) {
+        console.error('Error merging PDFs:', error);
+        return { uri: '', success: false };
     }
 };
 
